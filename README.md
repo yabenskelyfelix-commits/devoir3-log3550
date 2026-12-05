@@ -1,36 +1,202 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Collège Horizon — Système de gestion scolaire (LOG3550)
 
-## Getting Started
+Application web full-stack de gestion scolaire développée dans le cadre du cours **LOG3550**, composée d'une API REST **FastAPI** (avec **SQLAlchemy 2.0**, authentification **JWT**, et support **SQLite** en développement local ou **PostgreSQL**) et d'un frontend **Next.js** (**App Router** + **Tailwind CSS**).
 
-First, run the development server:
+---
+
+## Table des matières
+
+1. [Description et fonctionnalités principales](#1-description-et-fonctionnalités-principales)
+2. [Membres de l'équipe](#2-membres-de-léquipe)
+3. [Architecture technique](#3-architecture-technique)
+4. [Prérequis système](#4-prérequis-système)
+5. [Installation et démarrage du backend (FastAPI)](#5-installation-et-démarrage-du-backend-fastapi)
+6. [Installation et démarrage du frontend (Next.js)](#6-installation-et-démarrage-du-frontend-nextjs)
+7. [Identifiants de l'administrateur de test](#7-identifiants-de-ladministrateur-de-test)
+8. [Exécution des tests](#8-exécution-des-tests)
+9. [Points d'attention et conventions](#9-points-dattention-et-conventions)
+10. [Structure générale du dépôt](#10-structure-générale-du-dépôt)
+11. [Workflow Git](#11-workflow-git)
+
+---
+
+## 1. Description et fonctionnalités principales
+
+Ce projet permet de gérer les opérations académiques du **Collège Horizon** via une interface web reliée à une API REST :
+
+- **Authentification administrateur (JWT) :** connexion via `/auth/login`, stockage du jeton côté client et protection des routes d'administration (`/tableau-de-bord`, `/eleves`, `/notes`, etc.).
+- **Gestion des élèves (`/eleves` et `/eleves/[id]`) :** création, modification, suppression, recherche textuelle (`q`), filtrage par classe (`classe_id`) et consultation détaillée.
+- **Gestion des classes et matières :** chargement des classes pour le filtrage et l'affectation, et des matières (avec coefficients) pour la saisie des notes.
+- **Gestion des notes (`/notes`) :** création, modification, suppression, filtrage par élève (`eleve_id`) et validation des notes (de `0` à `100`).
+
+---
+
+## 2. Membres de l'équipe
+
+- **Yabens-Kely Felix**
+- **Dejean Frantz Mergile** *(à ajuster selon la composition exacte de l'équipe)*
+
+---
+
+## 3. Architecture technique
+
+| Couche | Technologies | Rôle |
+| :--- | :--- | :--- |
+| **Backend** | Python 3.10+, FastAPI, Uvicorn, SQLAlchemy 2.0, Pydantic | Endpoints REST, validation des données, authentification JWT, accès base de données |
+| **Base de données** | SQLite (`sqlite:///./dev.db`) par défaut en local ; PostgreSQL possible | Persistance des utilisateurs, classes, matières, élèves et notes |
+| **Frontend** | Next.js (App Router), React, Tailwind CSS | Interface utilisateur, formulaires, tableaux, appels API centralisés (`lib/api.js`) |
+
+---
+
+## 4. Prérequis système
+
+- **Python** (`3.10+` recommandé) et `pip`
+- **Node.js** (`18+` / `20+` recommandé) et `npm`
+- **Git**
+
+---
+
+## 5. Installation et démarrage du backend (FastAPI)
+
+Placez-vous dans le dossier `backend/` :
+
+```bash
+cd backend
+```
+
+### 5.1 Créer et activer l'environnement virtuel
+
+**Sous Linux / WSL / macOS :**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+**Sous Windows (PowerShell) :**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+### 5.2 Installer les dépendances Python
+
+```bash
+pip install -r requirements.txt
+```
+
+### 5.3 Configurer les variables d'environnement (`backend/.env`)
+
+Créez un fichier `.env` dans le dossier `backend/` avec SQLite :
+
+```env
+DATABASE_URL=sqlite:///./dev.db
+```
+
+### 5.4 Lancer le serveur API sur le port `8000`
+
+```bash
+uvicorn app.main:app --reload --port 8000
+```
+
+- **API :** `http://localhost:8000`
+- **Documentation interactive (Swagger UI) :** `http://localhost:8000/docs`
+
+---
+
+## 6. Installation et démarrage du frontend (Next.js)
+
+Dans un second terminal, placez-vous dans le dossier frontend (adaptez selon l'organisation de votre dépôt, par exemple `cd frontend` ou restez à la racine) :
+
+### 6.1 Installer les dépendances Node.js
+
+```bash
+npm install
+```
+
+### 6.2 Configurer l'URL de l'API (`.env.local`)
+
+Créez un fichier `.env.local` dans le dossier frontend :
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
+
+### 6.3 Lancer le serveur de développement sur le port `3000`
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Application web :** `http://localhost:3000`
+- **Page de connexion :** `http://localhost:3000/connexion`
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 7. Identifiants de l'administrateur de test
 
-## Learn More
+Ouvrez `http://localhost:3000/connexion` et connectez-vous avec :
 
-To learn more about Next.js, take a look at the following resources:
+- **Courriel :** `admin@collegehorizon.edu`
+- **Mot de passe :** `Admin123!` *(à adapter selon votre base d'initialisation)*
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 8. Exécution des tests
 
-## Deploy on Vercel
+Depuis `backend/` avec l'environnement virtuel activé :
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+pytest
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## 9. Points d'attention et conventions
+
+- **Authentification (`POST /auth/login`) :** le corps JSON attendu par FastAPI utilise `email` et `password` (et non `mot_de_passe`) et renvoie `access_token` à transmettre dans l'en-tête `Authorization: Bearer <jeton>`.
+- **Réponses paginées :** certains endpoints renvoient un objet `{ "items": [], "total": 0, "skip": 0, "limit": 20 }`. Côté frontend, extrayez `donnees.items` lorsque `donnees` n'est pas déjà un tableau avant d'appeler `.map()`.
+- **Extensions navigateur :** certaines extensions injectant des attributs sur `<html>` en local peuvent déclencher un avertissement d'hydratation React ; désactivez l'extension concernée ou testez en navigation privée pour isoler les erreurs applicatives.
+
+---
+
+## 10. Structure générale du dépôt
+
+```text
+.
+├── README.md
+├── backend/
+│   ├── .env                  # Variables d'environnement locales (non versionné)
+│   ├── dev.db                # Base SQLite locale générée au démarrage (non versionnée)
+│   ├── requirements.txt
+│   └── app/
+│       ├── main.py           # Point d'entrée FastAPI et configuration CORS
+│       ├── database.py       # Engine et SessionLocal SQLAlchemy 2.0
+│       └── ...               # Modèles, schémas, routeurs (auth, eleves, notes, etc.)
+└── frontend/                 # (ou racine Next.js selon l'organisation du dépôt)
+    ├── .env.local            # NEXT_PUBLIC_API_URL=http://localhost:8000 (non versionné)
+    ├── package.json
+    └── app/
+        ├── layout.js
+        ├── page.js
+        ├── connexion/
+        │   └── page.js
+        └── (protege)/
+            ├── tableau-de-bord/
+            ├── eleves/
+            └── notes/
+```
+
+---
+
+## 11. Workflow Git
+
+Vérifiez vos fichiers (en laissant `.env`, `.env.local`, `*.db`, `.venv/` et `node_modules/` ignorés), puis validez et poussez :
+
+```bash
+git status
+git add .
+git commit -m "Docs et corrections locales FastAPI/SQLite/Next.js"
+git push
+```
