@@ -46,7 +46,8 @@ export default function PageNotes() {
 
   // Élèves et matières : pour les listes déroulantes et pour afficher les noms
   useEffect(() => {
-    Promise.all([appelApi("/eleves"), appelApi("/matieres")])
+    // /eleves est paginé (20 par défaut) : on demande le maximum permis par l'API
+    Promise.all([appelApi("/eleves?limit=100"), appelApi("/matieres")])
       .then(([listeEleves, listeMatieres]) => {
         setEleves(extraireListe(listeEleves));
         setMatieres(extraireListe(listeMatieres));

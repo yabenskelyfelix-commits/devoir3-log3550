@@ -16,9 +16,9 @@ export default function PageTableauDeBord() {
   }, []);
 
   const cartes = [
-    { titre: "Élèves", valeur: stats?.eleves, lien: "/eleves" },
-    { titre: "Classes", valeur: stats?.classes, lien: "/classes" },
-    { titre: "Matières", valeur: stats?.matieres, lien: "/matieres" },
+    { titre: "Élèves", valeur: stats?.total_eleves, lien: "/eleves" },
+    { titre: "Classes", valeur: stats?.total_classes, lien: "/classes" },
+    { titre: "Matières", valeur: stats?.total_matieres, lien: "/matieres" },
   ];
 
   return (

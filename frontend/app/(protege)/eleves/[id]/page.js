@@ -11,17 +11,17 @@ import { appelApi } from "@/lib/api";
 // [id] dans le nom du dossier : l'adresse /eleves/3 donne id = "3".
 export default function PageReleve() {
   const { id } = useParams();
-  const [releve, setReleve] = useState(null);
-  const [classes, setClasses] = useState([]);
+  const [releve, setReleve] = useState(null); // GET /eleves/{id}/releve
+  const [eleve, setEleve] = useState(null); // GET /eleves/{id} (date de naissance, sexe)
   const [erreur, setErreur] = useState("");
 
   useEffect(() => {
-    appelApi(`/eleves/${id}/releve`)
-      .then(setReleve)
+    Promise.all([appelApi(`/eleves/${id}/releve`), appelApi(`/eleves/${id}`)])
+      .then(([donneesReleve, donneesEleve]) => {
+        setReleve(donneesReleve);
+        setEleve(donneesEleve);
+      })
       .catch((e) => setErreur(e.message));
-    appelApi("/classes")
-      .then(setClasses)
-      .catch(() => {}); // le nom de la classe est un plus : on ignore une erreur ici
   }, [id]);
 
   if (erreur) {
@@ -33,19 +33,19 @@ export default function PageReleve() {
     );
   }
 
-  if (!releve) {
+  if (!releve || !eleve) {
     return <p className="text-slate-700">Chargement du relevé…</p>;
   }
 
-  const { eleve, notes, moyenne } = releve;
-  const classe = classes.find((c) => c.id === eleve.classe_id);
-  const totalCoefficients = notes.reduce((somme, n) => somme + n.coefficient, 0);
+  const { notes, somme_coefficients, moyenne_ponderee } = releve;
+  const sommePonderee = notes.reduce((somme, n) => somme + n.valeur * n.coefficient, 0);
+  const sexe = { F: "Féminin", M: "Masculin" }[eleve.sexe] ?? eleve.sexe;
 
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold text-slate-900">
-          Relevé de notes : {eleve.prenom} {eleve.nom}
+          Relevé de notes : {releve.prenom} {releve.nom}
         </h1>
         <div className="flex gap-2 print:hidden">
           <button type="button" onClick={() => window.print()} className={boutonSecondaire}>Imprimer</button>
@@ -56,10 +56,10 @@ export default function PageReleve() {
       <section aria-labelledby="titre-infos" className="mb-6 rounded-lg bg-white p-4 shadow">
         <h2 id="titre-infos" className="mb-3 text-lg font-semibold">Informations</h2>
         <dl className="grid gap-2 sm:grid-cols-2">
-          <div><dt className="inline font-medium">Matricule : </dt><dd className="inline">{eleve.matricule}</dd></div>
-          <div><dt className="inline font-medium">Classe : </dt><dd className="inline">{classe?.nom ?? "—"}</dd></div>
+          <div><dt className="inline font-medium">Matricule : </dt><dd className="inline">{releve.matricule}</dd></div>
+          <div><dt className="inline font-medium">Classe : </dt><dd className="inline">{releve.classe_nom || "—"}</dd></div>
           <div><dt className="inline font-medium">Date de naissance : </dt><dd className="inline">{eleve.date_naissance}</dd></div>
-          <div><dt className="inline font-medium">Sexe : </dt><dd className="inline">{eleve.sexe === "F" ? "Féminin" : "Masculin"}</dd></div>
+          <div><dt className="inline font-medium">Sexe : </dt><dd className="inline">{sexe}</dd></div>
         </dl>
       </section>
 
@@ -85,7 +85,7 @@ export default function PageReleve() {
               <tbody>
                 {notes.map((note) => (
                   <tr key={note.note_id} className="border-b border-slate-200">
-                    <td className="py-2 pr-2 sm:pr-4">{note.matiere}</td>
+                    <td className="py-2 pr-2 sm:pr-4">{note.matiere_nom}</td>
                     <td className="py-2 pr-2 sm:pr-4">{note.coefficient}</td>
                     <td className="py-2 pr-2 sm:pr-4">{note.valeur}</td>
                     <td className="py-2">{note.valeur * note.coefficient}</td>
@@ -95,9 +95,9 @@ export default function PageReleve() {
               <tfoot>
                 <tr className="font-semibold">
                   <td className="py-2 pr-2 sm:pr-4">Total</td>
-                  <td className="py-2 pr-2 sm:pr-4">{totalCoefficients}</td>
+                  <td className="py-2 pr-2 sm:pr-4">{somme_coefficients}</td>
                   <td className="py-2 pr-2 sm:pr-4"></td>
-                  <td className="py-2">{notes.reduce((s, n) => s + n.valeur * n.coefficient, 0)}</td>
+                  <td className="py-2">{sommePonderee}</td>
                 </tr>
               </tfoot>
             </table>
@@ -107,7 +107,7 @@ export default function PageReleve() {
         <p className="mt-4 rounded-md bg-indigo-50 p-4 text-lg">
           Moyenne générale pondérée :{" "}
           <strong className="text-indigo-900">
-            {moyenne === null ? "aucune note" : `${Number(moyenne).toFixed(2)} / 100`}
+            {moyenne_ponderee === null ? "aucune note" : `${Number(moyenne_ponderee).toFixed(2)} / 100`}
           </strong>
         </p>
       </section>

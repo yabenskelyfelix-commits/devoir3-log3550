@@ -9,6 +9,9 @@ import { appelApi } from "@/lib/api";
 
 const FORMULAIRE_VIDE = { matricule: "", nom: "", prenom: "", date_naissance: "", sexe: "", classe_id: "" };
 
+// Nombre d'élèves affichés par page (paramètre limit de l'API)
+const TAILLE_PAGE = 10;
+
 function extraireListe(donnees) {
   if (Array.isArray(donnees)) return donnees;
   if (Array.isArray(donnees?.items)) return donnees.items;
@@ -36,6 +39,8 @@ export default function PageEleves() {
   const [chargement, setChargement] = useState(true);
   const [filtreClasse, setFiltreClasse] = useState("");
   const [recherche, setRecherche] = useState("");
+  const [page, setPage] = useState(0); // numéro de page, à partir de 0
+  const [total, setTotal] = useState(0); // nombre total d'élèves trouvés
   const [formulaire, setFormulaire] = useState(FORMULAIRE_VIDE);
   const [idEnEdition, setIdEnEdition] = useState(null);
   const [erreurs, setErreurs] = useState({});
@@ -48,16 +53,25 @@ export default function PageEleves() {
       .catch((e) => setMessage({ type: "erreur", texte: e.message }));
   }, []);
 
-  // Liste des élèves, filtrée par l'API (paramètres classe_id et q)
+  // Liste des élèves, filtrée et paginée par l'API (paramètres classe_id, q, skip, limit).
+  // L'API renvoie { items: [...], total, skip, limit }.
   const chargerEleves = useCallback(() => {
     const parametres = new URLSearchParams();
     if (filtreClasse) parametres.set("classe_id", filtreClasse);
     if (recherche.trim()) parametres.set("q", recherche.trim());
+    parametres.set("skip", page * TAILLE_PAGE);
+    parametres.set("limit", TAILLE_PAGE);
     appelApi(`/eleves?${parametres}`)
-      .then((donnees) => setEleves(extraireListe(donnees)))
+      .then((donnees) => {
+        const liste = extraireListe(donnees);
+        setEleves(liste);
+        setTotal(donnees?.total ?? liste.length);
+      })
       .catch((e) => setMessage({ type: "erreur", texte: e.message }))
       .finally(() => setChargement(false));
-  }, [filtreClasse, recherche]);
+  }, [filtreClasse, recherche, page]);
+
+  const nombrePages = Math.max(1, Math.ceil(total / TAILLE_PAGE));
 
   // On attend 300 ms après la dernière lettre tapée avant d'interroger l'API
   useEffect(() => {
@@ -185,9 +199,9 @@ export default function PageEleves() {
 
         <div className="mb-2 grid gap-x-4 sm:grid-cols-2">
           <Champ id="recherche" label="Rechercher par nom" type="search" placeholder="Ex. Joseph"
-            value={recherche} onChange={(e) => setRecherche(e.target.value)} />
+            value={recherche} onChange={(e) => { setRecherche(e.target.value); setPage(0); }} />
           <Champ id="filtre-classe" label="Filtrer par classe" value={filtreClasse}
-            onChange={(e) => setFiltreClasse(e.target.value)}>
+            onChange={(e) => { setFiltreClasse(e.target.value); setPage(0); }}>
             <option value="">Toutes les classes</option>
             {classes.map((c) => (
               <option key={c.id} value={c.id}>{c.nom}</option>
@@ -201,7 +215,7 @@ export default function PageEleves() {
           <p className="text-slate-700">Aucun élève ne correspond.</p>
         ) : (
           <div className="overflow-x-auto">
-            <p className="mb-2 text-sm text-slate-700" aria-live="polite">{listeEleves.length} élève(s)</p>
+            <p className="mb-2 text-sm text-slate-700" aria-live="polite">{total} élève(s)</p>
             <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-slate-300">
@@ -220,7 +234,7 @@ export default function PageEleves() {
                         {eleve.prenom} {eleve.nom}
                       </Link>
                     </td>
-                    <td className="hidden py-2 pr-4 md:table-cell">{nomDeLaClasse(eleve.classe_id)}</td>
+                    <td className="hidden py-2 pr-4 md:table-cell">{eleve.classe_nom ?? nomDeLaClasse(eleve.classe_id)}</td>
                     <td className="flex flex-col gap-2 py-2 sm:flex-row">
                       <button type="button" onClick={() => commencerModification(eleve)} className={boutonModifier}
                         aria-label={`Modifier l'élève ${eleve.prenom} ${eleve.nom}`}>
@@ -235,6 +249,18 @@ export default function PageEleves() {
                 ))}
               </tbody>
             </table>
+
+            <nav aria-label="Pagination des élèves" className="mt-4 flex items-center justify-between gap-2">
+              <button type="button" onClick={() => setPage(page - 1)} disabled={page === 0}
+                className={boutonSecondaire + " disabled:cursor-not-allowed disabled:opacity-50"}>
+                Précédent
+              </button>
+              <span className="text-sm text-slate-700">Page {page + 1} sur {nombrePages}</span>
+              <button type="button" onClick={() => setPage(page + 1)} disabled={page + 1 >= nombrePages}
+                className={boutonSecondaire + " disabled:cursor-not-allowed disabled:opacity-50"}>
+                Suivant
+              </button>
+            </nav>
           </div>
         )}
       </section>
