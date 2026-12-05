@@ -34,7 +34,7 @@ Ce projet permet de gérer les opérations académiques du **Collège Horizon** 
 ## 2. Membres de l'équipe
 
 - **Yabens-Kely Felix**
-- **Dejean Frantz Mergile** *(à ajuster selon la composition exacte de l'équipe)*
+- **Jackensly Charles** 
 
 ---
 
