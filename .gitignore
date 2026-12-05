@@ -1,0 +1,44 @@
+# Python / FastAPI / pytest
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+ENV/
+
+# Bases de données locales
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Environnements et secrets
+.env
+.env.*
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+*.pem
+
+# Next.js / Node.js (racine ou sous-dossier frontend/)
+node_modules/
+.next/
+out/
+build/
+coverage/
+.vercel
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
+AGENTS.md
+
+# Système
+.DS_Store
+Thumbs.db
