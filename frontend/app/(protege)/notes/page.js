@@ -15,6 +15,12 @@ function formulaireVide(eleveId = "") {
   return { eleve_id: eleveId, matiere_id: "", valeur: "", date: aujourdhui() };
 }
 
+function extraireListe(donnees) {
+  if (Array.isArray(donnees)) return donnees;
+  if (Array.isArray(donnees?.items)) return donnees.items;
+  return [];
+}
+
 function valider(formulaire) {
   const erreurs = {};
   if (!formulaire.eleve_id) erreurs.eleve_id = "Choisissez un élève.";
@@ -42,8 +48,8 @@ export default function PageNotes() {
   useEffect(() => {
     Promise.all([appelApi("/eleves"), appelApi("/matieres")])
       .then(([listeEleves, listeMatieres]) => {
-        setEleves(listeEleves);
-        setMatieres(listeMatieres);
+        setEleves(extraireListe(listeEleves));
+        setMatieres(extraireListe(listeMatieres));
       })
       .catch((e) => setMessage({ type: "erreur", texte: e.message }));
   }, []);
@@ -51,7 +57,7 @@ export default function PageNotes() {
   const chargerNotes = useCallback(() => {
     const chemin = filtreEleve ? `/notes?eleve_id=${filtreEleve}` : "/notes";
     appelApi(chemin)
-      .then(setNotes)
+      .then((donnees) => setNotes(extraireListe(donnees)))
       .catch((e) => setMessage({ type: "erreur", texte: e.message }))
       .finally(() => setChargement(false));
   }, [filtreEleve]);
@@ -60,13 +66,17 @@ export default function PageNotes() {
     chargerNotes();
   }, [chargerNotes]);
 
+  const listeEleves = extraireListe(eleves);
+  const listeMatieres = extraireListe(matieres);
+  const listeNotes = extraireListe(notes);
+
   function nomEleve(id) {
-    const eleve = eleves.find((e) => e.id === id);
+    const eleve = listeEleves.find((e) => e.id === id);
     return eleve ? `${eleve.prenom} ${eleve.nom}` : "—";
   }
 
   function nomMatiere(id) {
-    return matieres.find((m) => m.id === id)?.nom ?? "—";
+    return listeMatieres.find((m) => m.id === id)?.nom ?? "—";
   }
 
   function changerFiltre(evenement) {
@@ -150,13 +160,13 @@ export default function PageNotes() {
         <form onSubmit={enregistrer} noValidate className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-4">
           <Champ id="eleve_id" name="eleve_id" label="Élève" value={formulaire.eleve_id} onChange={changerChamp} erreur={erreurs.eleve_id}>
             <option value="">Choisir un élève…</option>
-            {eleves.map((e) => (
+            {listeEleves.map((e) => (
               <option key={e.id} value={e.id}>{e.prenom} {e.nom} ({e.matricule})</option>
             ))}
           </Champ>
           <Champ id="matiere_id" name="matiere_id" label="Matière" value={formulaire.matiere_id} onChange={changerChamp} erreur={erreurs.matiere_id}>
             <option value="">Choisir une matière…</option>
-            {matieres.map((m) => (
+            {listeMatieres.map((m) => (
               <option key={m.id} value={m.id}>{m.nom} (coef. {m.coefficient})</option>
             ))}
           </Champ>
@@ -186,7 +196,7 @@ export default function PageNotes() {
           <div className="w-full sm:w-80">
             <Champ id="filtre-eleve" label="Afficher les notes de" value={filtreEleve} onChange={changerFiltre}>
               <option value="">Tous les élèves</option>
-              {eleves.map((e) => (
+              {listeEleves.map((e) => (
                 <option key={e.id} value={e.id}>{e.prenom} {e.nom}</option>
               ))}
             </Champ>
@@ -200,7 +210,7 @@ export default function PageNotes() {
 
         {chargement ? (
           <p className="text-slate-700">Chargement…</p>
-        ) : notes.length === 0 ? (
+        ) : listeNotes.length === 0 ? (
           <p className="text-slate-700">Aucune note enregistrée.</p>
         ) : (
           <div className="overflow-x-auto">
@@ -215,7 +225,7 @@ export default function PageNotes() {
                 </tr>
               </thead>
               <tbody>
-                {notes.map((note) => (
+                {listeNotes.map((note) => (
                   <tr key={note.id} className="border-b border-slate-200">
                     <td className="py-2 pr-2 sm:pr-4">{nomEleve(note.eleve_id)}</td>
                     <td className="py-2 pr-2 sm:pr-4">{nomMatiere(note.matiere_id)}</td>

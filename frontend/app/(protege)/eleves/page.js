@@ -9,6 +9,12 @@ import { appelApi } from "@/lib/api";
 
 const FORMULAIRE_VIDE = { matricule: "", nom: "", prenom: "", date_naissance: "", sexe: "", classe_id: "" };
 
+function extraireListe(donnees) {
+  if (Array.isArray(donnees)) return donnees;
+  if (Array.isArray(donnees?.items)) return donnees.items;
+  return [];
+}
+
 function valider(formulaire) {
   const erreurs = {};
   if (formulaire.matricule.trim().length < 2) erreurs.matricule = "Le matricule est obligatoire.";
@@ -38,7 +44,7 @@ export default function PageEleves() {
   // Les classes servent au filtre, au formulaire et à afficher le nom de la classe
   useEffect(() => {
     appelApi("/classes")
-      .then(setClasses)
+      .then((donnees) => setClasses(extraireListe(donnees)))
       .catch((e) => setMessage({ type: "erreur", texte: e.message }));
   }, []);
 
@@ -48,7 +54,7 @@ export default function PageEleves() {
     if (filtreClasse) parametres.set("classe_id", filtreClasse);
     if (recherche.trim()) parametres.set("q", recherche.trim());
     appelApi(`/eleves?${parametres}`)
-      .then(setEleves)
+      .then((donnees) => setEleves(extraireListe(donnees)))
       .catch((e) => setMessage({ type: "erreur", texte: e.message }))
       .finally(() => setChargement(false));
   }, [filtreClasse, recherche]);
@@ -129,6 +135,8 @@ export default function PageEleves() {
     }
   }
 
+  const listeEleves = extraireListe(eleves);
+
   return (
     <>
       <h1 className="mb-6 text-2xl font-bold text-slate-900">Élèves</h1>
@@ -189,11 +197,11 @@ export default function PageEleves() {
 
         {chargement ? (
           <p className="text-slate-700">Chargement…</p>
-        ) : eleves.length === 0 ? (
+        ) : listeEleves.length === 0 ? (
           <p className="text-slate-700">Aucun élève ne correspond.</p>
         ) : (
           <div className="overflow-x-auto">
-            <p className="mb-2 text-sm text-slate-700" aria-live="polite">{eleves.length} élève(s)</p>
+            <p className="mb-2 text-sm text-slate-700" aria-live="polite">{listeEleves.length} élève(s)</p>
             <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-slate-300">
@@ -204,7 +212,7 @@ export default function PageEleves() {
                 </tr>
               </thead>
               <tbody>
-                {eleves.map((eleve) => (
+                {listeEleves.map((eleve) => (
                   <tr key={eleve.id} className="border-b border-slate-200">
                     <td className="py-2 pr-2 sm:pr-4">{eleve.matricule}</td>
                     <td className="py-2 pr-2 sm:pr-4">

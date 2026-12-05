@@ -83,7 +83,7 @@ export async function appelApi(chemin, { methode = "GET", corps } = {}) {
 export async function connexion(email, motDePasse) {
   const donnees = await appelApi("/auth/login", {
     methode: "POST",
-    corps: { email, mot_de_passe: motDePasse },
+    corps: { email, password: motDePasse },
   });
   enregistrerJeton(donnees.access_token);
 }
