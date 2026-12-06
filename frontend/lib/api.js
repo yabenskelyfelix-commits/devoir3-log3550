@@ -1,7 +1,8 @@
 // Toutes les requêtes vers l'API FastAPI passent par ce fichier.
 
 // Adresse de l'API, lue dans la variable d'environnement (fichier .env.local)
-const API_URLS = [ process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000","https://backend-gestion-scolaire-production.up.railway.app"
+const API_URLS = [ 
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000","https://backend-gestion-scolaire-production.up.railway.app"
 ];
 
 const CLE_JETON = "jeton";
