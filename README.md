@@ -34,7 +34,8 @@ Ce projet permet de gérer les opérations académiques du **Collège Horizon** 
 ## 2. Membres de l'équipe
 
 - **Yabens-Kely Felix**
-- **Jackensly Charles** 
+- **Jackensly Charles**
+- **Aleus Morleus Dinia Bethsaïda**
 
 ---
 
