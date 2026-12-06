@@ -41,7 +41,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-raw_origins = os.getenv("CORS_ORIGINS", "http://localhost:3000","https://frontend-gestion-scolaire-production.up.railway.app")
+# Une seule chaîne : les origines autorisées sont séparées par des virgules
+raw_origins = os.getenv(
+    "CORS_ORIGINS",
+    "http://localhost:3000,https://frontend-gestion-scolaire-production.up.railway.app",
+)
 origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
 
 app.add_middleware(

@@ -1,9 +1,11 @@
 // Toutes les requêtes vers l'API FastAPI passent par ce fichier.
 
-// Adresse de l'API, lue dans la variable d'environnement (fichier .env.local)
-const API_URLS = [ 
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000","https://backend-gestion-scolaire-production.up.railway.app"
-];
+// Adresse de l'API, lue dans la variable d'environnement :
+// - en local : fichier .env.local (NEXT_PUBLIC_API_URL=http://localhost:8000)
+// - sur Railway : variable du service frontend
+//   (NEXT_PUBLIC_API_URL=https://backend-gestion-scolaire-production.up.railway.app)
+// Next.js remplace cette variable au moment du build : après l'avoir changée, il faut redéployer.
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 const CLE_JETON = "jeton";
 
