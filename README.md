@@ -167,26 +167,49 @@ pytest
 ```text
 .
 ├── README.md
+|__ .gitignore
 ├── backend/
-│   ├── .env                  # Variables d'environnement locales (non versionné)
+│   ├── .env                  # Variables d'environnement locales (non versionné) mais .env.example est versionnée.
 │   ├── dev.db                # Base SQLite locale générée au démarrage (non versionnée)
 │   ├── requirements.txt
+|   |__ tests/
+|   |      |__ ...            # Fichiers de tests...
 │   └── app/
+|       |__ routers/          # 4 fichiers Python qui regroupent les routes de l'API FastAPI (__init__.py ; auth_router.py ; school_router.py ; grades_router.py )
 │       ├── main.py           # Point d'entrée FastAPI et configuration CORS
 │       ├── database.py       # Engine et SessionLocal SQLAlchemy 2.0
 │       └── ...               # Modèles, schémas, routeurs (auth, eleves, notes, etc.)
 └── frontend/                 # (ou racine Next.js selon l'organisation du dépôt)
     ├── .env.local            # NEXT_PUBLIC_API_URL=http://localhost:8000 (non versionné)
     ├── package.json
+    |__ package-lock.json
+    |__ CONTRAT_API.md
+    |__ eslint.config.mjs
+    |__ next.config.mjs
+    |__ jsconfig.json
     └── app/
         ├── layout.js
+        |__ favicon.ico 
+        |__ globals.css
         ├── page.js
         ├── connexion/
         │   └── page.js
+        └── components/
+        |   ├── Boutons.js
+        |   ├── Champ.js
+        |   └── Message.js
+        |   └── Navigation.js
+        └── lib/
+        |   └── api.js
+        |   |__ useJeton.js
         └── (protege)/
             ├── tableau-de-bord/
             ├── eleves/
             └── notes/
+            └── matieres/
+            └── classes/
+            └── layout.js
+
 ```
 
 ---
